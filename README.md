@@ -1,112 +1,161 @@
 # BengTix
 
-BengTix adalah aplikasi pemesanan tiket event berbasis Laravel 12 dan Blade. Pengunjung dapat melihat event dan menyaringnya berdasarkan kategori. Setelah masuk, pembeli dapat memilih tiket, menentukan jumlah, memilih metode pembayaran, dan melihat riwayat pesanan.
+BengTix adalah aplikasi pemesanan tiket event berbasis Laravel 12 dan Blade. Pengguna dapat melihat event, memilih tiket, menentukan jumlah, memilih metode pembayaran, dan melihat riwayat pesanan. Akun admin dapat mengelola kategori, event, poster, tipe tiket, harga, stok, dan metode pembayaran.
 
-Admin dapat mengelola kategori, event, poster, tipe tiket, harga, stok, dan metode pembayaran. Saat pesanan dibuat, aplikasi mengurangi stok dan mencatat metode pembayaran pilihan pembeli. **BengTix belum memproses atau memverifikasi pembayaran melalui payment gateway.**
+> BengTix saat ini mencatat pilihan metode pembayaran pada pesanan, tetapi **belum terintegrasi dengan payment gateway atau memverifikasi pembayaran secara otomatis**.
 
-[Instalasi](#instalasi-lokal) · [Akun demo](#akun-demo) · [Pengembangan](#pengembangan) · [Pemecahan masalah](#pemecahan-masalah)
+## Daftar isi
+
+- [Fitur](#fitur)
+- [Persyaratan](#persyaratan)
+- [Instalasi untuk pengembang](#instalasi-untuk-pengembang)
+- [Tutorial database](#tutorial-database)
+- [Menjalankan aplikasi](#menjalankan-aplikasi)
+- [Penggunaan oleh orang lain](#penggunaan-oleh-orang-lain)
+- [Akun demo](#akun-demo)
+- [Pengembangan dan pengujian](#pengembangan-dan-pengujian)
+- [Pemecahan masalah](#pemecahan-masalah)
+
+## Fitur
+
+- Registrasi dan login pengguna.
+- Pencarian dan penyaringan event berdasarkan kategori.
+- Pemilihan tipe tiket, jumlah pembelian, dan ringkasan pesanan.
+- Riwayat pembelian untuk pengguna.
+- Manajemen kategori, event, tiket, tipe tiket, dan metode pembayaran untuk admin.
+- Pengurangan stok ketika pesanan dibuat.
+- Data contoh untuk mencoba aplikasi dengan cepat.
 
 ## Persyaratan
 
-| Kebutuhan | Versi atau keterangan |
+| Perangkat | Versi atau keterangan |
 | --- | --- |
-| PHP | 8.4.1 atau lebih baru dalam seri 8.x, sesuai `composer.lock` |
-| Composer | 2.x untuk memasang dependensi PHP |
-| Node.js dan npm | Disarankan Node.js 22.12 atau lebih baru. Vite juga mendukung Node.js 20 mulai 20.19. Gunakan npm bawaan Node.js |
-| Database | SQLite untuk mencoba aplikasi dengan cepat, atau MySQL jika sudah menggunakan Laragon |
-| Git | Diperlukan untuk clone. Pengguna ZIP dapat langsung mengekstrak proyek |
+| PHP | 8.4.1 atau lebih baru dalam seri 8.x |
+| Composer | 2.x |
+| Node.js dan npm | Direkomendasikan Node.js 22.12+ atau Node.js 20.19+ |
+| Database | SQLite atau MySQL/MariaDB |
+| Git | Diperlukan untuk metode clone |
 
-Periksa perangkat yang tersedia di terminal.
+Periksa versi dan ekstensi yang tersedia:
 
 ```sh
 php -v
-php --ini
-php -m
 composer --version
 node -v
 npm -v
+php -m
 ```
 
-Pastikan PHP yang digunakan terminal memiliki ekstensi `fileinfo`, `mbstring`, `openssl`, `PDO`, serta driver `pdo_sqlite` atau `pdo_mysql` sesuai database pilihan. Untuk menjalankan pengujian, aktifkan juga `pdo_sqlite` meskipun aplikasi memakai MySQL.
+Ekstensi PHP yang umumnya diperlukan meliputi `fileinfo`, `mbstring`, `openssl`, dan `PDO`. Aktifkan `pdo_sqlite` untuk SQLite atau `pdo_mysql` untuk MySQL. Pengujian PHPUnit membutuhkan `pdo_sqlite`.
 
-Di Windows, kamu bisa menggunakan terminal Laragon atau PowerShell. Jika memilih Laragon, periksa kembali versi PHP aktif dengan `php -v`.
+Di Windows, Laragon atau terminal dengan PHP yang sudah ditambahkan ke `PATH` dapat digunakan. Pastikan perintah `php` menunjuk ke PHP yang konfigurasi ekstensinya sudah diperiksa.
 
-## Instalasi lokal
+## Instalasi untuk pengembang
 
-### 1. Ambil proyek
+### 1. Ambil sumber proyek
+
+Clone dari GitHub:
 
 ```sh
 git clone https://github.com/1manueltp/ticketing_app.git
 cd ticketing_app
 ```
 
-Jika menggunakan **Download ZIP** dari GitHub, ekstrak arsip lalu buka terminal di folder yang berisi `artisan`, `composer.json`, dan `package.json`. Jalankan semua perintah berikut dari folder tersebut.
+Atau unduh **Download ZIP**, ekstrak arsip, lalu buka terminal pada folder yang berisi `artisan`, `composer.json`, dan `package.json`.
 
-### 2. Pasang dependensi dan buat konfigurasi lokal
+### 2. Pasang dependensi
 
 ```sh
 composer install
 npm ci
 ```
 
-Untuk instalasi pertama, salin `.env.example` ke `.env`. Pilih perintah sesuai terminal.
+Jika `npm ci` gagal karena `package-lock.json` tidak tersedia atau tidak sinkron, gunakan `npm install`.
 
-**Windows PowerShell**
+### 3. Buat konfigurasi lokal
+
+Salin `.env.example` ke `.env`.
+
+Windows PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-**Linux, macOS, atau Git Bash**
+Linux, macOS, atau Git Bash:
 
 ```sh
 cp .env.example .env
 ```
 
-Buat kunci aplikasi sekali untuk instalasi baru.
+Kemudian buat kunci aplikasi:
 
 ```sh
 php artisan key:generate
 ```
 
-Di `.env`, sesuaikan nama dan alamat aplikasi. Pertahankan nilai `APP_KEY` yang baru dibuat.
+Jangan mengunggah `.env` atau membagikan `APP_KEY`. Sesuaikan nama dan URL aplikasi jika diperlukan:
 
 ```dotenv
 APP_NAME=BengTix
 APP_URL=http://127.0.0.1:8000
 ```
 
-Jangan unggah `.env` ke GitHub. Saat memperbarui instalasi lama, pertahankan `.env` dan kunci yang sudah digunakan.
+Nilai bawaan `.env.example` saat ini menggunakan SQLite. Untuk membuat `.env` di instalasi baru, lintas-platform dapat menjalankan skrip Composer berikut setelah dependensi terpasang:
 
-### 3. Pilih satu database
+```sh
+composer setup
+```
 
-Clone atau ZIP berisi migration dan seeder. Data MySQL, transaksi pribadi, dan poster yang diunggah di komputer pengembang tidak ikut tersalin. Gunakan database lokal kosong untuk mencoba aplikasi.
+`composer setup` menyiapkan `.env`, file SQLite, kunci aplikasi, migration, data contoh, dependensi frontend, dan aset produksi. Skrip ini dapat mengganti kunci aplikasi pada instalasi lama; pertahankan `.env` lama jika database atau sesi sudah digunakan.
 
-#### Pilihan A — SQLite
+## Tutorial database
 
-Konfigurasi bawaan `.env.example` sudah menggunakan SQLite. Pastikan hanya baris berikut yang aktif untuk koneksi database dan biarkan `DB_DATABASE` dikomentari agar Laravel memakai lokasi bawaan.
+### Pilihan A: SQLite
+
+Pastikan `.env` menggunakan koneksi SQLite:
 
 ```dotenv
 DB_CONNECTION=sqlite
 ```
 
-Buat file database jika belum ada. Perintah ini dapat dijalankan di PowerShell, Git Bash, Linux, dan macOS.
+Baris `DB_DATABASE` sebaiknya dikomentari atau tidak diatur. Laravel kemudian memakai `database/database.sqlite`.
+
+Buat file database:
 
 ```sh
 php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
 ```
 
-Lanjutkan ke langkah 4. SQLite tidak memerlukan server MySQL.
+Kemudian jalankan migration dan seeder:
 
-#### Pilihan B — MySQL atau Laragon
-
-Aktifkan MySQL. Di Laragon, buka HeidiSQL atau phpMyAdmin lalu jalankan SQL berikut di editor kueri.
-
-```sql
-CREATE DATABASE ticketing_app CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```sh
+php artisan migrate --seed
 ```
 
-Jika database tersebut sudah berisi data, gunakan nama baru dan sesuaikan `DB_DATABASE`. Ganti blok koneksi SQLite di `.env` dengan konfigurasi MySQL berikut. Hapus tanda `#` di awal baris dan sesuaikan port, pengguna, serta kata sandi dengan instalasi lokal.
+Untuk memeriksa koneksi dan tabel:
+
+```sh
+php artisan migrate:status
+php artisan tinker
+# Di prompt tinker: DB::connection()->getDatabaseName();
+```
+
+SQLite tidak memerlukan host, port, username, atau password database.
+
+### Pilihan B: MySQL atau MariaDB
+
+Buat database kosong dari HeidiSQL, phpMyAdmin, MySQL CLI, atau Laragon.
+
+Contoh SQL:
+
+```sql
+CREATE DATABASE ticketing_app
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+```
+
+Sesuaikan blok database di `.env`:
 
 ```dotenv
 DB_CONNECTION=mysql
@@ -117,61 +166,123 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Nilai `DB_PASSWORD` kosong hanya berlaku jika akun MySQL lokal memang tidak memakai kata sandi.
-
-### 4. Siapkan data contoh dan jalankan aplikasi
+Hapus atau ubah kredensial SQLite dari `.env`. `DB_PASSWORD=` hanya valid bila akun MySQL benar-benar tanpa kata sandi. Bersihkan cache konfigurasi, lalu jalankan:
 
 ```sh
 php artisan config:clear
 php artisan migrate --seed
+```
+
+Jika database sudah berisi tabel dari versi lama, jangan jalankan `migrate:fresh` sebelum mencadangkan data. Untuk memperbarui struktur:
+
+```sh
+php artisan migrate
+```
+
+Untuk menambahkan variasi tiket yang dibutuhkan pada event lama:
+
+```sh
+php artisan db:seed --class=VariasiTiketSeeder
+```
+
+### Pemeriksaan dan pengelolaan data
+
+- `php artisan migrate:status` menampilkan migration yang sudah dijalankan.
+- `php artisan db:seed` menjalankan semua seeder pada database aktif.
+- `php artisan migrate:fresh --seed` menghapus seluruh tabel lalu membuat dan mengisi ulang database. Gunakan hanya pada database lokal yang boleh dibuang.
+- Untuk cadangan MySQL, gunakan alat seperti mysqldump atau fitur ekspor HeidiSQL/phpMyAdmin.
+- Untuk cadangan SQLite, salin file `database/database.sqlite` setelah aplikasi dihentikan.
+
+Database dan poster yang diunggah pada komputer pengembang tidak otomatis menjadi milik pengguna lain yang meng-clone repository. Setiap pengguna perlu menjalankan migration/seeder dan mengunggah poster sendiri.
+
+## Menjalankan aplikasi
+
+Bangun aset frontend dan jalankan server:
+
+```sh
 npm run build
 php artisan serve
 ```
 
-Buka [http://127.0.0.1:8000](http://127.0.0.1:8000) atau alamat yang ditampilkan terminal. Biarkan terminal tetap berjalan. Gunakan `Ctrl+C` untuk menghentikan server.
-
-Pada database baru, beranda akan menampilkan **Konser Musik Rock**, **Pameran Seni Kontemporer**, dan **Festival Makanan Internasional**. Tanggal event contoh berasal dari tahun 2024. Admin dapat mengubahnya lewat **Manajemen Event**.
-
-## Akun demo
-
-Buka [halaman login](http://127.0.0.1:8000/login) setelah menjalankan seeder pada database baru.
-
-| Peran | Email | Kata sandi | Halaman setelah login |
-| --- | --- | --- | --- |
-| Admin | `admin@gmail.com` | `password` | [Dashboard admin](http://127.0.0.1:8000/admin) |
-| Pembeli | `user@gmail.com` | `password` | [Beranda](http://127.0.0.1:8000/) |
-
-**Gunakan akun demo hanya di lingkungan lokal.** Seeder mempertahankan akun dengan email yang sudah terdaftar. Menjalankan seeder ulang tidak mengatur ulang kata sandi akun tersebut.
-
-### Coba alur pemesanan
-
-1. Masuk sebagai pembeli dan buka **Konser Musik Rock**. Event ini memiliki tiket Reguler, Premium, VIP, dan Early Bird.
-2. Tekan **+** pada tiket yang dipilih. Periksa jumlah dan total di **Ringkasan Pembelian**.
-3. Klik **Checkout**, pilih Transfer Bank, E-Wallet, atau Cash, lalu klik **Konfirmasi**.
-4. Buka **Riwayat Pembelian** untuk melihat detail pesanan.
-5. Keluar lalu masuk sebagai admin. Periksa transaksi di **History Pembelian** dan stok di **Manajemen Event → Detail**.
-
-Admin juga dapat membuka **Manajemen Tipe Tiket → Edit** untuk mengganti tipe atau menambah stok per event. Kolom **Tambahan stok** dijumlahkan dengan stok tersisa. Misalnya, tambahan 10 pada stok 25 menghasilkan 35.
-
-## Pengembangan
-
-Untuk membuka kembali aplikasi setelah instalasi, aktifkan MySQL jika digunakan, lalu jalankan `php artisan serve`. Aset yang sudah dibangun dapat langsung dipakai.
-
-Saat mengubah CSS atau JavaScript, jalankan dua perintah berikut di terminal terpisah.
-
-```sh
-php artisan serve
-```
+Buka <http://127.0.0.1:8000>. Untuk pengembangan aset secara langsung, jalankan di terminal terpisah:
 
 ```sh
 npm run dev
 ```
 
-Akses URL Laravel di port 8000, bukan URL Vite. Sebagai alternatif di Windows, `composer dev:windows` menjalankan server Laravel, antrean, dan Vite sekaligus. Pada sistem dengan ekstensi PHP `pcntl`, `composer dev` juga menjalankan Laravel Pail untuk menampilkan log.
+Tetap buka aplikasi melalui URL Laravel (umumnya port 8000), bukan URL Vite.
 
-### Memperbarui instalasi dari GitHub
+Alternatif untuk Windows:
 
-Untuk proyek hasil clone, simpan perubahan lokal terlebih dahulu. Cadangkan database jika berisi data penting, lalu jalankan perintah berikut.
+```sh
+composer dev:windows
+```
+
+Perintah tersebut menjalankan server Laravel, antrean, dan Vite secara bersamaan.
+
+## Penggunaan oleh orang lain
+
+Bagikan repository atau arsip proyek, bukan folder instalasi lokal yang berisi rahasia. Pengguna lain sebaiknya memakai alur berikut:
+
+1. Unduh repository/ZIP atau jalankan `git clone`.
+2. Masuk ke folder proyek.
+3. Pasang PHP, Composer, Node.js/npm, dan database yang dipilih.
+4. Jalankan `composer install` dan `npm ci`.
+5. Salin `.env.example` menjadi `.env`.
+6. Jalankan `php artisan key:generate`.
+7. Buat database SQLite atau MySQL.
+8. Isi konfigurasi database di `.env`.
+9. Jalankan `php artisan migrate --seed`.
+10. Jalankan `npm run build` dan `php artisan serve`.
+
+Untuk berkolaborasi melalui Git, setiap pengguna harus membuat `.env` sendiri. Jangan commit `.env`, kredensial, file database pribadi, `vendor/`, `node_modules/`, atau poster/data pribadi yang tidak dimaksudkan sebagai aset proyek. Pastikan `.gitignore` proyek mencakup hal tersebut.
+
+Untuk mencoba snapshot ZIP tanpa Git:
+
+```text
+ekstrak ZIP -> buka folder proyek -> ikuti langkah 1-10 di atas
+```
+
+Pada server produksi, `public/` harus menjadi document root atau aplikasi perlu dikonfigurasi sebagai Laravel melalui web server. Tambahan minimum untuk deployment meliputi `.env` produksi, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` yang benar, kunci aplikasi yang aman, database produksi, izin tulis `storage/` dan `bootstrap/cache/`, serta:
+
+```sh
+composer install --no-dev --optimize-autoloader
+npm ci
+npm run build
+php artisan migrate --force
+php artisan storage:link
+php artisan optimize
+```
+
+Sesuaikan konfigurasi Nginx/Apache dan tulis izin folder dengan praktik server yang digunakan. Jangan jalankan seeder produksi yang berisi akun demo atau kata sandi umum.
+
+## Akun demo
+
+| Peran | Email | Kata sandi | Lokasi |
+| --- | --- | --- | --- |
+| Admin | `admin@gmail.com` | `password` | `/admin` |
+| Pembeli | `user@gmail.com` | `password` | `/` |
+
+Gunakan akun demo hanya pada lingkungan lokal atau data percobaan. Seeder tidak menjamin kata sandi akun lama di-reset pada seed berulang.
+
+Alur coba singkat:
+
+1. Masuk sebagai pembeli.
+2. Buka event dan pilih tipe serta jumlah tiket.
+3. Pilih metode pembayaran pada proses checkout.
+4. Konfirmasi pesanan dan buka riwayat pembelian.
+5. Masuk sebagai admin untuk melihat riwayat dan mengelola event/tiket.
+
+## Pengembangan dan pengujian
+
+Untuk pengembangan frontend:
+
+```sh
+php artisan serve
+npm run dev
+```
+
+Untuk memperbarui aplikasi hasil clone:
 
 ```sh
 git pull --ff-only
@@ -181,23 +292,15 @@ php artisan migrate
 npm run build
 ```
 
-Untuk menambahkan VIP dan Early Bird ke event lama yang belum memilikinya, jalankan seeder khusus ini sekali sesuai kebutuhan.
+Cadangkan database dan poster sebelum memperbarui bila berisi data penting.
 
-```sh
-php artisan db:seed --class=VariasiTiketSeeder
-```
-
-Seeder tersebut menambahkan tiket yang belum tersedia dan mempertahankan harga serta stok untuk pasangan event dan tipe yang sudah ada.
-
-### Pengujian
-
-Jalankan setelah aset dibangun. Konfigurasi `phpunit.xml` menggunakan SQLite di memori. Pastikan tidak ada variabel database eksternal yang menimpa konfigurasi pengujian.
+Konfigurasi pengujian menggunakan SQLite di memori. Jalankan:
 
 ```sh
 composer test
 ```
 
-Jika modul PDO SQLite sudah terpasang tetapi belum aktif di PHP CLI, jalankan pengujian sekali dengan perintah berikut.
+Jika SQLite terpasang tetapi tidak aktif pada PHP CLI:
 
 ```sh
 php -d extension=pdo_sqlite vendor/bin/phpunit
@@ -205,16 +308,15 @@ php -d extension=pdo_sqlite vendor/bin/phpunit
 
 ## Pemecahan masalah
 
-| Gejala | Langkah yang disarankan |
+| Gejala | Langkah |
 | --- | --- |
-| Composer menolak versi PHP | Cek `php -v` dan `php --ini`. Gunakan PHP 8.4.1+ yang sesuai dengan lock file. |
-| `could not find driver` | Aktifkan `pdo_sqlite` atau `pdo_mysql` di `php.ini` yang ditunjukkan oleh `php --ini`. Di Windows, hapus tanda `;` di awal baris ekstensi yang diperlukan. Mulai ulang server dan cek `php -m`. |
-| MySQL menolak koneksi | Pastikan MySQL aktif. Periksa nama database, port, pengguna, serta kata sandi di `.env`, lalu jalankan `php artisan config:clear`. |
-| Tabel `sessions` atau tabel aplikasi belum ada | Periksa database yang aktif. Jalankan `php artisan migrate:status`, lalu `php artisan migrate`. Untuk data demo gunakan `php artisan db:seed`. |
-| `No application encryption key` | Pada instalasi baru, pastikan `.env` ada lalu jalankan `php artisan key:generate`. |
-| `Vite manifest not found` | Jalankan `npm ci` dan `npm run build` dari folder proyek. |
-| Tampilan kurang lengkap meski build berhasil | Beberapa komponen memuat DaisyUI dan Tailwind melalui CDN. Periksa koneksi internet dan akses ke `cdn.jsdelivr.net`. |
-| Port 8000 sudah dipakai | Jalankan `php artisan serve --port=8001`, sesuaikan `APP_URL`, lalu buka [localhost port 8001](http://127.0.0.1:8001). |
-| Poster event gagal diunggah | Pastikan `public/events` dapat ditulis dan ukuran gambar maksimal 2 MB. |
+| Composer menolak versi PHP | Jalankan `php -v` dan `php --ini`, lalu gunakan PHP yang memenuhi persyaratan. |
+| `could not find driver` | Aktifkan `pdo_sqlite` atau `pdo_mysql` pada `php.ini` CLI; jalankan ulang terminal/server dan cek `php -m`. |
+| MySQL menolak koneksi | Pastikan service aktif, periksa host/port/nama database/user/password, lalu jalankan `php artisan config:clear`. |
+| Tabel belum tersedia | Jalankan `php artisan migrate:status` dan `php artisan migrate --seed`. |
+| `No application encryption key` | Jalankan `php artisan key:generate`. |
+| `Vite manifest not found` | Jalankan `npm ci` dan `npm run build` pada folder proyek. |
+| Port 8000 dipakai | Jalankan `php artisan serve --port=8001`, sesuaikan `APP_URL`, lalu buka port tersebut. |
+| Poster gagal diunggah | Pastikan folder tujuan dapat ditulis, ukuran/format sesuai validasi aplikasi, dan `php artisan storage:link` dijalankan jika poster menggunakan storage publik. |
 
-Hindari `php artisan migrate:fresh` pada database yang berisi data penting. Perintah tersebut menghapus semua tabel sebelum membuatnya kembali.
+Hindari `php artisan migrate:fresh` pada database penting. Perintah tersebut menghapus semua tabel sebelum membuatnya kembali.

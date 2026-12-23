@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\User\HomeController;
 use App\Http\Controllers\Admin\HistoriesController;
-use App\Http\Controllers\Admin\TipeTiketController;
 use App\Http\Controllers\Admin\TipePembayaranController;
 use App\Http\Controllers\Admin\TiketController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -41,7 +40,6 @@ Route::middleware('auth')->group(function () {
         Route::resource('events', AdminEventController::class);
 
         Route::resource('ticket-types', TipeTiketController::class)->only(['index', 'store', 'update', 'destroy']);
-        Route::patch('ticket-types/tickets/{ticket}', [TipeTiketController::class, 'updateTicket'])->name('ticket-types.ticket');
         Route::resource('payment-types', TipePembayaranController::class)->only(['index', 'store', 'update', 'destroy']);
 
         // Tiket Management 

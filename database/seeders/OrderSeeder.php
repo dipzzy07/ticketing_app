@@ -21,7 +21,7 @@ class OrderSeeder extends Seeder
 
         foreach ($orders as $data) {
             $event = Event::where($data['event'])->firstOrFail();
-            $ticket = Tiket::where('event_id', $event->id)->whereRelation('tipeTiket', 'kode_awal', 'premium')->firstOrFail();
+            $ticket = Tiket::where('event_id', $event->id)->where('tipe', 'premium')->firstOrFail();
 
             $order = Order::firstOrCreate([
                 'user_id' => $userId,

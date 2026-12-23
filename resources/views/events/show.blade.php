@@ -69,11 +69,25 @@
 
             <div class="mt-4 space-y-4">
               @forelse($event->tikets as $tiket)
+                @php
+                  $namaTiket = trim((string) ($tiket->tipeTiket?->nama ?? $tiket->tipe ?? ''));
+                  $tipeTiket = strtolower($namaTiket);
+                  $keteranganDefault = match ($tipeTiket) {
+                    'reguler' => 'Tiket kategori Reguler dengan akses standar sesuai ketentuan penyelenggara.',
+                    'premium' => 'Tiket kategori Premium dengan area atau fasilitas tambahan sesuai ketentuan penyelenggara.',
+                    'vip' => 'Tiket kategori VIP dengan area atau fasilitas eksklusif sesuai ketentuan penyelenggara.',
+                    'early bird' => 'Tiket khusus pembelian awal dengan kuota dan ketentuan penyelenggara.',
+                    default => $namaTiket !== ''
+                      ? 'Tiket kategori ' . $namaTiket . ' sesuai ketentuan penyelenggara.'
+                      : 'Tiket sesuai ketentuan penyelenggara.',
+                  };
+                  $keteranganTiket = trim((string) ($tiket->keterangan ?? ''));
+                @endphp
                 <div class="flex flex-wrap gap-2 shadow-sm rounded-xl p-3 items-center justify-between">
                   <div class="flex-1">
-                    <h4 class="font-bold">{{ $tiket->tipe }}</h4>
+                    <h4 class="font-bold">{{ $namaTiket !== '' ? $namaTiket : 'Tiket' }}</h4>
                     <p class="text-sm text-gray-500">Stok: <span id="stock-{{ $tiket->id }}">{{ $tiket->stok }}</span></p>
-                    <p class="text-sm mt-2">{{ $tiket->keterangan ?? '' }}</p>
+                    <p class="text-sm mt-2 text-gray-600">{{ $keteranganTiket !== '' ? $keteranganTiket : $keteranganDefault }}</p>
                   </div>
 
                   <div class="w-44 text-right">

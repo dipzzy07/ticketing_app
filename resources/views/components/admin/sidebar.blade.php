@@ -48,15 +48,7 @@
                 </a>
             </li>
 
-            <li class="{{ request()->routeIs('admin.ticket-types.*') ? 'bg-gray-200 rounded-lg' : '' }}">
-                <a href="{{ route('admin.ticket-types.index') }}">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M3 3h9l9 9-9 9-9-9z"/>
-                        <circle cx="8" cy="8" r="1.3"/>
-                    </svg>
-                    <span>Manajemen Tipe Tiket</span>
-                </a>
-            </li>
+            
 
             <li class="{{ request()->routeIs('admin.payment-types.*') ? 'bg-gray-200 rounded-lg' : '' }}">
                 <a href="{{ route('admin.payment-types.index') }}">

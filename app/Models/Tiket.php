@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Tiket extends Model
 {
@@ -18,14 +19,14 @@ class Tiket extends Model
 
     protected $with = ['tipeTiket'];
 
-    public function tipeTiket()
+    public function tipeTiket(): BelongsTo
     {
-        return $this->belongsTo(TipeTiket::class);
+        return $this->belongsTo(TipeTiket::class, 'tipe_tiket_id');
     }
 
-    public function getTipeAttribute(): string
+    public function getTipeAttribute(): ?string
     {
-        return $this->tipeTiket->nama;
+        return $this->tipeTiket?->nama;
     }
 
     public function event()

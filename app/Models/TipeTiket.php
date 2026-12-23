@@ -7,10 +7,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TipeTiket extends Model
 {
-    protected $fillable = ['nama'];
+    protected $fillable = ['nama', 'kode_awal'];
 
     public function tikets(): HasMany
     {
-        return $this->hasMany(Tiket::class);
+        return $this->hasMany(Tiket::class, 'tipe_tiket_id');
     }
 }

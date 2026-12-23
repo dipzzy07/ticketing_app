@@ -114,11 +114,10 @@
         <div class="mt-10">
             <div class="flex">
                 <h1 class="text-3xl font-semibold mb-4">List Ticket</h1>
-                @if ($types->isEmpty())
-                    <a class="btn btn-primary ml-auto" href="{{ route('admin.ticket-types.index') }}">Buat tipe tiket dahulu</a>
-                @else
-                    <button onclick="add_ticket_modal.showModal()" class="btn btn-primary ml-auto">Tambah Tiket</button>
-                @endif
+                <button onclick="add_ticket_modal.showModal()"
+                    class="btn-primary ml-auto">
+                    Tambah Tiket
+                </button>
             </div>
             <div class="overflow-x-auto rounded-box bg-white p-5 shadow-xs">
                 <table class="table">
@@ -141,7 +140,7 @@
                                 <td>
                                     <div class="flex items-center justify-center gap-3">
                                         <button class="btn btn-sm btn-primary" onclick="openEditModal(this)"
-                                            data-id="{{ $ticket->id }}" data-tipe="{{ $ticket->tipe_tiket_id }}"
+                                            data-id="{{ $ticket->id }}" data-tipe="{{ $ticket->tipe }}"
                                             data-harga="{{ $ticket->harga }}"
                                             data-stok="{{ $ticket->stok }}">Edit</button>
                                         <button class="btn btn-sm bg-red-500 text-white" onclick="openDeleteModal(this)"
@@ -173,11 +172,12 @@
                 <label class="label">
                     <span class="label-text font-semibold">Tipe Ticket</span>
                 </label>
-                <select name="tipe_tiket_id" class="select select-bordered w-full" required>
+                <select name="tipe" class="select select-bordered w-full" required>
                     <option value="" disabled selected>Pilih tipe tiket</option>
-                    @foreach ($types as $type)
-                        <option value="{{ $type->id }}">{{ $type->nama }}</option>
-                    @endforeach
+                        
+                        <option value="reguler">Reguler</option>
+                        <option value="premium">Premium</option>
+                    
                 </select>
             </div>
             <div class="form-control mb-4">
@@ -214,11 +214,12 @@
                 <label class="label">
                     <span class="label-text font-semibold">Tipe Ticket</span>
                 </label>
-                <select name="tipe_tiket_id" id="edit_tipe" class="select select-bordered w-full" required>
+                <select name="tipe" id="edit_tipe" class="select select-bordered w-full" required>
                     <option value="" disabled selected>Pilih tipe tiket</option>
-                    @foreach ($types as $type)
-                        <option value="{{ $type->id }}">{{ $type->nama }}</option>
-                    @endforeach
+                    
+                        <option value="reguler">Reguler</option>
+                        <option value="premium">Premium</option>
+                    
                 </select>
             </div>
             <div class="form-control mb-4">
